@@ -43,6 +43,7 @@ return [
 ```
 
 Paths are resolved through `PathResolverInterface`. The default template directory is `templates`, and the default extension is `phtml`.
+Unset and `null` values use the defaults. Folder and function options accept arrays, iterables and objects with public entries. Path or extension values that cannot be converted to strings fail with the name of the configuration option. Plates validates function names and callbacks.
 
 ## Runtime Behavior
 
@@ -53,8 +54,8 @@ echo view('welcome', ['name' => 'Componenta']);
 echo Componenta\Templater\App\View::render('welcome');
 ```
 
-Calling `view()` or `View::render()` before the bootloader runs throws `LogicException`.
+Calling `view()` or `View::render()` before a renderer has been installed throws `LogicException`. The most recently installed renderer is available to the global helper for the rest of the process or until the next installation. In a worker hosting multiple applications, inject `RendererInterface` to render with the matching application's configuration.
 
 ## Boundary
 
-The package wires templates into an application. The renderer implementation itself lives in `componenta/templater`; path resolution lives in `componenta/path-resolver`.
+The package wires templates into an application. The renderer comes from `componenta/templater`. Paths come from `componenta/path-resolver`. Configure template paths and helpers in trusted application configuration. Use the template's escaping function for untrusted values inserted in HTML.

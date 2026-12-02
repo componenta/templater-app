@@ -1,0 +1,48 @@
+name: Verify package
+
+on:
+  workflow_call:
+    inputs:
+      include-app-six:
+        description: Check the published App 6 line in addition to App 4 and 5.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: App ${{ matrix.app }} / PHP ${{ matrix.php }} / ${{ matrix.dependencies }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+        app: ${{ fromJSON(inputs.include-app-six && '["4","5","6"]' || '["4","5"]') }}
+        dependencies: [lowest, current]
+        exclude:
+          - php: '8.4'
+            app: '6'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict
+      - name: Select App release line
+        env:
+          APP_MAJOR: ${{ matrix.app }}
+        run: composer require "componenta/app:^$APP_MAJOR.0" --no-update --no-interaction
+      - if: matrix.dependencies == 'lowest'
+        run: composer update --no-interaction --prefer-dist --prefer-stable --prefer-lowest
+      - if: matrix.dependencies == 'current'
+        run: composer update --no-interaction --prefer-dist
+      - run: composer check-platform-reqs
+      - run: composer audit --locked
+      - run: find src tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: composer test

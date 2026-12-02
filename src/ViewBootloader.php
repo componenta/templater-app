@@ -24,7 +24,6 @@ final readonly class ViewBootloader implements BootloaderInterface
 
     public function boot(BootContext $context): void
     {
-        View::setRenderer($context->container->get(RendererInterface::class));
+        View::setRenderer($context->container->get(RendererInterface::class, RendererInterface::class));
     }
-
 }

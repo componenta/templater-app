@@ -16,6 +16,7 @@ final class View
         self::$renderer = $renderer;
     }
 
+    /** @param array<array-key, mixed> $params */
     public static function render(string $template, array $params = []): string
     {
         if (self::$renderer === null) {

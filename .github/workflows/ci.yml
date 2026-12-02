@@ -12,8 +12,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
+
   integration:
-    uses: componenta/skeleton/.github/workflows/build-integration.yml@refactor/unified-application-build-2026-11-27
+    uses: componenta/skeleton/.github/workflows/build-integration.yml@d749a10bc1d49bf4da1866d475e5d3d146218180
     with:
       repository: ${{ github.repository }}
       revision: ${{ github.sha }}
