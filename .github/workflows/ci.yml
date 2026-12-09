@@ -16,7 +16,7 @@ jobs:
     uses: ./.github/workflows/verify.yml
 
   integration:
-    uses: componenta/skeleton/.github/workflows/build-integration.yml@d749a10bc1d49bf4da1866d475e5d3d146218180
+    uses: componenta/skeleton/.github/workflows/build-integration.yml@a2542b5eb572013380d88624ef7c07b1a4e84002
     with:
       repository: ${{ github.repository }}
       revision: ${{ github.sha }}
