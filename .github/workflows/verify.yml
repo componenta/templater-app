@@ -3,6 +3,10 @@ name: Verify package
 on:
   workflow_call:
     inputs:
+      coordinated-app:
+        description: Test the App 6 line compatible with Config 4.1 on the unification branch.
+        type: boolean
+        default: false
       include-app-six:
         description: Check the published App 6 line in addition to App 4 and 5.
         type: boolean
@@ -18,8 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4', '8.5']
-        app: ${{ fromJSON(inputs.include-app-six && '["4","5","6"]' || '["4","5"]') }}
+        php: ${{ fromJSON(inputs.coordinated-app && '["8.5.13","8.5"]' || '["8.4","8.5"]') }}
+        app: ${{ fromJSON(inputs.coordinated-app && '["6"]' || inputs.include-app-six && '["4","5","6"]' || '["4","5"]') }}
         dependencies: [lowest, current]
         exclude:
           - php: '8.4'
@@ -38,6 +42,9 @@ jobs:
         env:
           APP_MAJOR: ${{ matrix.app }}
         run: composer require "componenta/app:^$APP_MAJOR.0" --no-update --no-interaction
+      - uses: componenta/skeleton/.github/actions/source-packages@2a2a36d876f9ab1857c748f225901165f48e9fde
+        with:
+          packages: config
       - if: matrix.dependencies == 'lowest'
         run: composer update --no-interaction --prefer-dist --prefer-stable --prefer-lowest
       - if: matrix.dependencies == 'current'
