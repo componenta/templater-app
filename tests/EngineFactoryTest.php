@@ -6,6 +6,7 @@ namespace Componenta\Templater\App\Tests;
 
 use ArrayIterator;
 use Componenta\Config\Config;
+use Componenta\Config\ContainerValue;
 use Componenta\Config\Environment;
 use Componenta\Config\Exception\InvalidContainerValueException;
 use Componenta\Stdlib\PathResolver;
@@ -86,17 +87,15 @@ final class EngineFactoryTest extends TestCase
         $container = $this->createStub(ContainerInterface::class);
         $container->method('get')->willReturnCallback(static fn(string $id): object => match ($id) {
             $service => new stdClass(),
-            Config::class => new Config([], new Environment([])),
         });
 
         $this->expectException(InvalidContainerValueException::class);
         $this->expectExceptionMessage($service);
-        (new $factory())($container);
+        (new $factory())(new ContainerValue($container, new Config([], new Environment([]))));
     }
 
     public static function invalidServices(): iterable
     {
-        yield 'config' => [EngineFactory::class, Config::class];
         yield 'paths' => [EngineFactory::class, PathResolverInterface::class];
         yield 'engine' => [RendererFactory::class, Engine::class];
     }
@@ -105,10 +104,12 @@ final class EngineFactoryTest extends TestCase
     {
         $container = $this->createStub(ContainerInterface::class);
         $container->method('get')->willReturnMap([
-            [Config::class, new Config([ConfigKey::ROOT => $config], new Environment([]))],
             [PathResolverInterface::class, new PathResolver(__DIR__ . '/fixtures')],
         ]);
 
-        return (new EngineFactory())($container);
+        return (new EngineFactory())(new ContainerValue(
+            $container,
+            new Config([ConfigKey::ROOT => $config], new Environment([])),
+        ));
     }
 }

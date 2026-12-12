@@ -4,29 +4,19 @@ declare(strict_types=1);
 
 namespace Componenta\Templater\App\Factory;
 
-use Componenta\Config\Config;
-use Componenta\Config\Exception\InvalidContainerValueException;
+use Componenta\Config\ContainerValue;
 use Componenta\Stdlib\PathResolverInterface;
 use Componenta\Templater\App\ConfigKey;
 use Componenta\Templater\Engine;
 use InvalidArgumentException;
-use Psr\Container\ContainerInterface;
 use Stringable;
 
 final readonly class EngineFactory
 {
-    public function __invoke(ContainerInterface $container): Engine
+    public function __invoke(ContainerValue $container): Engine
     {
-        $config = $container->get(Config::class);
-        if (!$config instanceof Config) {
-            throw InvalidContainerValueException::forService(Config::class, Config::class, $config);
-        }
-        $settings = $config->array(ConfigKey::ROOT, []);
-
+        $settings = $container->config->array(ConfigKey::ROOT, []);
         $paths = $container->get(PathResolverInterface::class);
-        if (!$paths instanceof PathResolverInterface) {
-            throw InvalidContainerValueException::forService(PathResolverInterface::class, PathResolverInterface::class, $paths);
-        }
 
         $directory = $this->asString($settings[ConfigKey::TEMPLATES_DIR] ?? 'templates', ConfigKey::TEMPLATES_DIR);
         $extension = $this->asString($settings[ConfigKey::EXTENSION] ?? 'phtml', ConfigKey::EXTENSION);
