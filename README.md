@@ -12,7 +12,7 @@ The package exposes `Componenta\Templater\App\ConfigProvider` through Composer m
 
 ## Registered Services
 
-`EngineFactory` and `RendererFactory` accept `Componenta\Config\ContainerValue` from Config 4.1. The engine reads the renderer settings from `$container->config`. Invalid path resolver and engine services raise `InvalidContainerValueException`.
+`EngineFactory` and `RendererFactory` accept `Componenta\Config\ContainerValue` from Config 4.1. The engine reads the renderer settings from `$container->config`. Factories and `ViewBootloader` resolve typed services through `service()`. Invalid path resolver and engine services raise `InvalidContainerValueException`.
 
 `Componenta\Templater\App\ConfigProvider` registers:
 

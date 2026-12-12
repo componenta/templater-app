@@ -16,7 +16,7 @@ final readonly class EngineFactory
     public function __invoke(ContainerValue $container): Engine
     {
         $settings = $container->config->array(ConfigKey::ROOT, []);
-        $paths = $container->get(PathResolverInterface::class);
+        $paths = $container->service(PathResolverInterface::class);
 
         $directory = $this->asString($settings[ConfigKey::TEMPLATES_DIR] ?? 'templates', ConfigKey::TEMPLATES_DIR);
         $extension = $this->asString($settings[ConfigKey::EXTENSION] ?? 'phtml', ConfigKey::EXTENSION);

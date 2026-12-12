@@ -46,7 +46,7 @@ final class RenderingIntegrationTest extends TestCase
             new Config($config, new Environment([])),
             new DependencyDefinitions($dependencies),
         );
-        $boot = $container->get(ViewBootloader::class);
+        $boot = $container->service(ViewBootloader::class);
         $http = new BootContext($container, Scope::HTTP, new stdClass());
 
         self::assertTrue($boot->supports($http));
@@ -71,13 +71,13 @@ final class RenderingIntegrationTest extends TestCase
             new Config($provider, new Environment([])),
             new DependencyDefinitions($dependencies),
         );
-        $boot = $container->get(ViewBootloader::class);
+        $boot = $container->service(ViewBootloader::class);
         $cli = new BootContext($container, Scope::CLI, new stdClass());
 
         self::assertTrue($boot->supports($cli));
         $boot->boot($cli);
 
         self::assertSame('Dear Ada', trim(View::render('mail::message', ['name' => 'Ada'])));
-        self::assertSame('Dear Lin', trim($container->get(RendererInterface::class)->render('mail::message', ['name' => 'Lin'])));
+        self::assertSame('Dear Lin', trim($container->service(RendererInterface::class)->render('mail::message', ['name' => 'Lin'])));
     }
 }

@@ -12,6 +12,6 @@ final readonly class RendererFactory
 {
     public function __invoke(ContainerValue $container): Renderer
     {
-        return new Renderer($container->get(Engine::class));
+        return new Renderer($container->service(Engine::class));
     }
 }

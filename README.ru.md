@@ -12,6 +12,8 @@ composer require componenta/templater-app
 
 ## Регистрируемые сервисы
 
+`EngineFactory` и `RendererFactory` принимают `Componenta\Config\ContainerValue` из Config 4.1. Фабрика движка читает настройки из `$container->config`. Фабрики и `ViewBootloader` получают зависимости через `service()`. При несовместимом типе сервиса возникает `InvalidContainerValueException`.
+
 `Componenta\Templater\App\ConfigProvider` регистрирует:
 
 | Сервис или ключ | Регистрация |
