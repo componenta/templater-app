@@ -2,32 +2,19 @@ name: Verify package
 
 on:
   workflow_call:
-    inputs:
-      coordinated-app:
-        description: Test the App 6 line compatible with Config 4.1 on the unification branch.
-        type: boolean
-        default: false
-      include-app-six:
-        description: Check the published App 6 line in addition to App 4 and 5.
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 jobs:
   test:
-    name: App ${{ matrix.app }} / PHP ${{ matrix.php }} / ${{ matrix.dependencies }}
+    name: App 6 / PHP ${{ matrix.php }} / ${{ matrix.dependencies }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        php: ${{ fromJSON(inputs.coordinated-app && '["8.5.13","8.5"]' || '["8.4","8.5"]') }}
-        app: ${{ fromJSON(inputs.coordinated-app && '["6"]' || inputs.include-app-six && '["4","5","6"]' || '["4","5"]') }}
+        php: ['8.5.13', '8.6']
         dependencies: [lowest, current]
-        exclude:
-          - php: '8.4'
-            app: '6'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -38,10 +25,6 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer validate --strict
-      - name: Select App release line
-        env:
-          APP_MAJOR: ${{ matrix.app }}
-        run: composer require "componenta/app:^$APP_MAJOR.0" --no-update --no-interaction
       - uses: componenta/skeleton/.github/actions/source-packages@2c0aa0e7f18ed503844073c6c363c11c7b0056c8
         with:
           packages: config

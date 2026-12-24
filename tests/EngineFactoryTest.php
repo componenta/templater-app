@@ -23,6 +23,19 @@ use Psr\Container\ContainerInterface;
 use stdClass;
 use Stringable;
 
+interface AbstractTemplateFunctions
+{
+    public static function __callStatic(string $name, array $arguments): mixed;
+}
+
+final class PublicTemplateFunctions implements AbstractTemplateFunctions
+{
+    public static function __callStatic(string $name, array $arguments): string
+    {
+        return $name . ' ' . $arguments[0];
+    }
+}
+
 final class EngineFactoryTest extends TestCase
 {
     #[DataProvider('invalidOptions')]
@@ -42,11 +55,31 @@ final class EngineFactoryTest extends TestCase
         yield 'functions option' => [[ConfigKey::FUNCTIONS => 'salutation'], 'functions'];
     }
 
-    public function testPreservesPlatesCallbackValidation(): void
+    #[DataProvider('invalidCallbacks')]
+    public function testPreservesPlatesCallbackValidation(mixed $callback): void
     {
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Not a valid function callback.');
-        $this->createEngine([ConfigKey::FUNCTIONS => ['salutation' => false]]);
+        $this->createEngine([ConfigKey::FUNCTIONS => ['salutation' => $callback]]);
+    }
+
+    public static function invalidCallbacks(): iterable
+    {
+        yield 'non-callable' => [false];
+        yield 'unknown function' => ['missing_template_function'];
+        yield 'private factory method' => [[new EngineFactory(), 'asString']];
+        yield 'abstract magic method' => [[AbstractTemplateFunctions::class, 'hello']];
+    }
+
+    public function testPlatesCanInvokePublicTemplateFunctions(): void
+    {
+        $engine = $this->createEngine([ConfigKey::FUNCTIONS => [
+            'salutation' => [PublicTemplateFunctions::class, 'hello'],
+            'upper' => 'strtoupper',
+        ]]);
+
+        self::assertSame('hello Ada', $engine->getFunction('salutation')->call(null, ['Ada']));
+        self::assertSame('ADA', $engine->getFunction('upper')->call(null, ['Ada']));
     }
 
     public function testPreservesNullDefaults(): void

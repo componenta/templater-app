@@ -45,7 +45,7 @@ return [
 ```
 
 Paths are resolved through `PathResolverInterface`. The default template directory is `templates`, and the default extension is `phtml`.
-Unset and `null` values use the defaults. Folder and function options accept arrays, iterables and objects with public entries. Path or extension values that cannot be converted to strings fail with the name of the configuration option. Plates validates function names and callbacks.
+Unset and `null` values use the defaults. Folder and function options accept arrays, iterables and objects with public entries. Path or extension values that cannot be converted to strings fail with the name of the configuration option. Each function must be callable from outside the factory. The factory throws `LogicException` during engine creation for invalid callbacks, including private factory methods and abstract magic handlers. Plates validates the registered names.
 
 ## Runtime Behavior
 

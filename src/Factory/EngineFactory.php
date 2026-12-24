@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Componenta\Templater\App\Factory;
 
 use Componenta\Config\ContainerValue;
+use Componenta\Reflection\CallableInspector;
 use Componenta\Stdlib\PathResolverInterface;
 use Componenta\Templater\App\ConfigKey;
 use Componenta\Templater\Engine;
 use InvalidArgumentException;
+use LogicException;
 use Stringable;
 
 final readonly class EngineFactory
@@ -32,7 +34,10 @@ final readonly class EngineFactory
         }
 
         foreach ($functions as $name => $function) {
-            $engine->registerFunction($this->asString($name, ConfigKey::FUNCTIONS), $function);
+            $alias = $this->asString($name, ConfigKey::FUNCTIONS);
+            $callback = CallableInspector::tryInspect($function)
+                ?? throw new LogicException('Not a valid function callback.');
+            $engine->registerFunction($alias, $callback);
         }
 
         return $engine;
